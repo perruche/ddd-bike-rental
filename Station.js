@@ -7,8 +7,6 @@ export default class Station {
 
   capacityMax = 1;
 
-  numberOfReservation = 0;
-
   arrivalStationReservations = [];
 
   book(userId) {
@@ -16,24 +14,19 @@ export default class Station {
       throw new Error('Station is full');
     }
 
-   if(this.findReservation()) {
+   if(this.findReservation(userId)) {
       throw new Error('User cannot book twice')
    }
 
    const arrivalStationReservation = new ArrivalStationReservation({ userId });
    this.arrivalStationReservations.push(arrivalStationReservation)
-   ++this.numberOfReservation;
   }
   
   findReservation(userId) {
-    this.arrivalStationReservations.find((reservation) => reservation.userId === userId)
-  }
-
-  availableBikeSlots() {
-    return null;
+    return this.arrivalStationReservations.find((reservation) => reservation.userId === userId)
   }
 
   isAvailable() {
-    return Boolean(this.capacityMax - this.numberOfReservation);
+    return Boolean(this.capacityMax - this.arrivalStationReservations.length);
   }
 }
