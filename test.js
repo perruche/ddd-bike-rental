@@ -78,6 +78,7 @@ describe('Station Service', () => {
 
     const stationService = new StationService({stationRepository, userRepository});
 
+    stationRepository.numberOfCallToSave = 0;
     stationService.book(stationId, userId);
 
     const station = stationRepository.findById(stationId);
