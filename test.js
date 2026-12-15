@@ -85,4 +85,21 @@ describe('Station Service', () => {
     assert.equal(stationRepository.numberOfCallToSave, 1);
     assert.equal(station.isAvailable(), false);
   });
+
+  it('Should prevent non premium user to book a station', () => {
+    const stationRepository = new FakeStationRepository();
+    const userRepository = new FakeUserRepository();
+    
+    const stationId = 0;
+    const station = new Station({ id: stationId, capacityMax: 1 })
+    stationRepository.save(station);
+
+    const userId = 2;
+    userRepository.save(new User({ id: userId, isPremium: false }));
+
+    const stationService = new StationService({stationRepository, userRepository});
+
+    assert.throws(() => stationService.book(stationId, userId), { message: 'User is not premium' } )
+    assert.equal(station.isAvailable(), true);
+  });
 });
