@@ -1,0 +1,12 @@
+{
+  "name": "ddd-bike-rental",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
