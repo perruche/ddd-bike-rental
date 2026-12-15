@@ -9,7 +9,9 @@ describe('Booking station', () => {
     const station = new Station({
       capacityMax: 1,
     });
-    station.book();
+    const userId = 0;
+    const isUserPremium = true;
+    station.book(userId, isUserPremium);
     assert.equal(station.isAvailable(), false);
   });
 
@@ -17,7 +19,9 @@ describe('Booking station', () => {
     const station = new Station({
       capacityMax: 2,
     });
-    station.book();
+    const userId = 0;
+    const isUserPremium = true;
+    station.book(userId, isUserPremium);
 
     assert.equal(station.isAvailable(), true);
   });
@@ -26,8 +30,9 @@ describe('Booking station', () => {
     const station = new Station({
       capacityMax: 0,
     });
-
-    assert.throws(() => station.book(), { message: 'Station is full' });
+    const userId = 0;
+    const isUserPremium = true;
+    assert.throws(() => station.book(userId, isUserPremium), { message: 'Station is full' });
     assert.equal(station.isAvailable(), false);
   });
 
@@ -37,9 +42,22 @@ describe('Booking station', () => {
     });
 
     const userId = 0 
-    station.book(userId);
+    const isUserPremium = true;
+    station.book(userId, isUserPremium);
 
     assert.throws(() => station.book(userId), { message: 'User cannot book twice' });
+    assert.equal(station.isAvailable(), true);
+  })
+
+  it('Should refuse a arrival station reservation to a non premium user', () => {
+    const station = new Station({
+      capacityMax: 1,
+    });
+    
+    const isUserPremium = false;
+    const userId = 0;
+
+    assert.throws(() => station.book(userId, isUserPremium), { message: 'User is not premium' } )
     assert.equal(station.isAvailable(), true);
   })
 });

@@ -9,13 +9,17 @@ export default class Station {
 
   arrivalStationReservations = [];
 
-  book(userId) {
+  book(userId, isUserPremium) {
     if(!this.isAvailable()) {
       throw new Error('Station is full');
     }
 
    if(this.findReservation(userId)) {
       throw new Error('User cannot book twice')
+   }
+
+   if(!isUserPremium){
+      throw new Error('User is not premium')
    }
 
    const arrivalStationReservation = new ArrivalStationReservation({ userId });
