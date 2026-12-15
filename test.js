@@ -2,9 +2,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import Station from './Station.js';
 import User from './User.js';
+import StationService from './Services/StationService.js';
+import FakeStationRepository from './Repository/FakeStationRepository.js';
+import FakeUserRepository from './Repository/FakeUserRepository.js';
 
-
-describe('Booking station', () => {
+describe('Booking station aggregate', () => {
   it('Should not be available when only 1 available slots and a booking', () => {
     const station = new Station({
       capacityMax: 1,
@@ -60,4 +62,27 @@ describe('Booking station', () => {
     assert.throws(() => station.book(userId, isUserPremium), { message: 'User is not premium' } )
     assert.equal(station.isAvailable(), true);
   })
+});
+
+
+describe('Station Service', () => {
+  it('Should persist a succesful booking', () => {
+    const stationRepository = new FakeStationRepository();
+    const userRepository = new FakeUserRepository();
+    
+    const stationId = 0;
+    stationRepository.save(new Station({ id: stationId, capacityMax: 1 }));
+
+    const userId = 2;
+    userRepository.save(new User({ id: userId, isPremium: true }));
+
+    const stationService = new StationService({stationRepository, userRepository});
+
+    stationService.book(stationId, userId);
+
+    const station = stationRepository.findById(stationId);
+
+    assert.equal(stationRepository.numberOfCallToSave, 1);
+    assert.equal(station.isAvailable(), false);
+  });
 });

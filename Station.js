@@ -1,8 +1,11 @@
 import ArrivalStationReservation from "./ArrivalStationReservation.js";
 
 export default class Station {
-  constructor({ capacityMax }) {
+  id = null; 
+
+  constructor({ id, capacityMax }) {
     this.capacityMax = capacityMax;
+    this.id = id;
   }
 
   capacityMax = 1;
