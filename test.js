@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import Station from './Station.js';
-import User from './User.js';
-import StationService from './Services/StationService.js';
-import FakeStationRepository from './Repository/FakeStationRepository.js';
-import FakeUserRepository from './Repository/FakeUserRepository.js';
+import Station from './src/arrival-station-booking/domain/station/Station.js';
+import User from './src/arrival-station-booking/domain/user/User.js';
+import StationService from './src/arrival-station-booking/application/StationService.js';
+import FakeStationRepository from './src/arrival-station-booking/infrastructure/inmemory/FakeStationRepository.js';
+import FakeUserRepository from './src/arrival-station-booking/infrastructure/inmemory/FakeUserRepository.js';
 
 describe('Booking station aggregate', () => {
   it('Should not be available when only 1 available slots and a booking', () => {

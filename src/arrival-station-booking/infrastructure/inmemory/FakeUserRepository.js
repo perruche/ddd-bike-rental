@@ -1,4 +1,4 @@
-import UserRepository from "./UserRepository.js";
+import UserRepository from "../../domain/user/UserRepository.js";
 
 export default class FakeUserRepository extends UserRepository {
   users = new Map();

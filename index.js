@@ -1,9 +1,9 @@
-import createApp from "./app.js";
-import FakeStationRepository from "./Repository/FakeStationRepository.js";
-import FakeUserRepository from "./Repository/FakeUserRepository.js";
-import StationService from "./Services/StationService.js";
-import Station from "./Station.js";
-import User from "./User.js";
+import createApp from "./src/arrival-station-booking/infrastructure/http/app.js";
+import FakeStationRepository from "./src/arrival-station-booking/infrastructure/inmemory/FakeStationRepository.js";
+import FakeUserRepository from "./src/arrival-station-booking/infrastructure/inmemory/FakeUserRepository.js";
+import StationService from "./src/arrival-station-booking/application/StationService.js";
+import Station from "./src/arrival-station-booking/domain/station/Station.js";
+import User from "./src/arrival-station-booking/domain/user/User.js";
 
 const stationRepository = new FakeStationRepository();
 const userRepository = new FakeUserRepository();
