@@ -6,6 +6,11 @@ export default class StationService {
 
   book(stationId, userId) {
     const user = this.userRepository.findById(userId);
+
+    if (!user.isBikeBookingActive) {
+      throw new Error("User has no active bike booking");
+    }
+
     const station = this.stationRepository.findById(stationId);
     
     station.book(userId, user.isPremium);

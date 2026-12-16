@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import Station from './src/arrival-station-booking/domain/station/Station.js';
 import User from './src/arrival-station-booking/domain/user/User.js';
 import StationService from './src/arrival-station-booking/application/StationService.js';
+import UserService from './src/arrival-station-booking/application/UserService.js';
+import subscribeToBikeBooked from './src/arrival-station-booking/infrastructure/eventbus/subscribeToBikeBooked.js';
 import FakeStationRepository from './src/arrival-station-booking/infrastructure/inmemory/FakeStationRepository.js';
 import FakeUserRepository from './src/arrival-station-booking/infrastructure/inmemory/FakeUserRepository.js';
 import Bike from './src/bike-booking/domain/bike/Bike.js';
@@ -79,7 +81,9 @@ describe('Station Service', () => {
     stationRepository.save(new Station({ id: stationId, capacityMax: 1 }));
 
     const userId = 2;
-    userRepository.save(new User({ id: userId, isPremium: true }));
+    const user = new User({ id: userId, isPremium: true });
+    user.notifyBikeBooking();
+    userRepository.save(user);
 
     const stationService = new StationService({stationRepository, userRepository});
 
@@ -101,12 +105,76 @@ describe('Station Service', () => {
     stationRepository.save(station);
 
     const userId = 2;
-    userRepository.save(new User({ id: userId, isPremium: false }));
+    const user = new User({ id: userId, isPremium: false });
+    user.notifyBikeBooking();
+    userRepository.save(user);
 
     const stationService = new StationService({stationRepository, userRepository});
 
     assert.throws(() => stationService.book(stationId, userId), { message: 'User is not premium' } )
     assert.equal(station.isAvailable(), true);
+  });
+
+  it('Should prevent a user without an active bike booking to book a station', () => {
+    const stationRepository = new FakeStationRepository();
+    const userRepository = new FakeUserRepository();
+
+    const stationId = 0;
+    const station = new Station({ id: stationId, capacityMax: 1 });
+    stationRepository.save(station);
+
+    const userId = 2;
+    userRepository.save(new User({ id: userId, isPremium: true }));
+
+    const stationService = new StationService({ stationRepository, userRepository });
+
+    assert.throws(() => stationService.book(stationId, userId), { message: 'User has no active bike booking' });
+    assert.equal(station.isAvailable(), true);
+  });
+});
+
+
+describe('User Service', () => {
+  it('Should activate and persist the bike booking of a user', () => {
+    const userRepository = new FakeUserRepository();
+    const userId = 1;
+    userRepository.save(new User({ id: userId, isPremium: true }));
+
+    new UserService({ userRepository }).notifyBikeBooking(userId);
+
+    assert.equal(userRepository.findById(userId).isBikeBookingActive, true);
+  });
+
+  it('Should refuse to notify an unknown user', () => {
+    const userService = new UserService({ userRepository: new FakeUserRepository() });
+
+    assert.throws(() => userService.notifyBikeBooking(42), { message: 'User not found' });
+  });
+});
+
+
+describe('Bike booking to arrival station booking integration', () => {
+  it('Should let a premium user book an arrival station once a bike is booked', () => {
+    const eventBus = new InMemoryEventBus();
+    const bikeRepository = new FakeBikeRepository();
+    const stationRepository = new FakeStationRepository();
+    const userRepository = new FakeUserRepository();
+    const bikeService = new BikeService({ bikeRepository, eventBus });
+    const stationService = new StationService({ stationRepository, userRepository });
+    subscribeToBikeBooked({ eventBus, userService: new UserService({ userRepository }) });
+
+    const userId = 1;
+    const stationId = 3;
+    userRepository.save(new User({ id: userId, isPremium: true }));
+    stationRepository.save(new Station({ id: stationId, capacityMax: 1 }));
+    bikeRepository.save(new Bike({ id: 0 }));
+
+    assert.throws(() => stationService.book(stationId, userId), { message: 'User has no active bike booking' });
+
+    bikeService.book(0, userId, 2);
+    stationService.book(stationId, userId);
+
+    assert.equal(stationRepository.findById(stationId).isAvailable(), false);
   });
 });
 
